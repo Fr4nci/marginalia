@@ -1,0 +1,1126 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   marginalia.css — Dual-theme book reader CSS (self-contained)
+   Default (dark): modern slate dark reading palette
+   Light mode ([data-book-theme="light"]): classic editorial paper palette
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.mg-standalone-body {
+  margin: 0;
+  padding: 0;
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  background: var(--sb-bg);
+  color: var(--sb-text);
+}
+
+:root[data-book-theme="dark"],
+.mg-book-shell[data-book-theme="dark"],
+.mg-book-shell {
+  --sb-bg: #0b0e11;
+  --sb-surface: #12161c;
+  --sb-surface-2: #181d24;
+  --sb-text: #e9e6dd;
+  --sb-muted: #9aa0aa;
+  --sb-line: #232830;
+  --sb-accent: #4fb6e8;
+  --sb-accent-2: #f2a65a;
+  --sb-rule: #2d3440;
+
+  /* Four Marginalia fixed-role boxes (adapted for dark mode) */
+  --sb-pm-frame: #4fb6e8;
+  --sb-pm-bg: rgba(79, 182, 232, 0.08);
+  --sb-wo-frame: #f2a65a;
+  --sb-wo-bg: rgba(242, 166, 90, 0.09);
+  --sb-we-frame: #8b8f98;
+  --sb-we-bg: rgba(139, 143, 152, 0.09);
+  --sb-gf-frame: #5ec285;
+  --sb-gf-bg: rgba(94, 194, 133, 0.09);
+
+  /* Crisp light-paper matte behind vector TikZ/matplotlib SVGs */
+  --sb-fig-surface: #f7f5f0;
+  --sb-fig-border: #2a313c;
+}
+
+:root[data-book-theme="light"],
+.mg-book-shell[data-book-theme="light"] {
+  --sb-bg: #faf9f6;
+  --sb-surface: #f2f0ea;
+  --sb-surface-2: #e9e6de;
+  --sb-text: #18181b;
+  --sb-muted: #52525b;
+  --sb-line: #d4d4d8;
+  --sb-accent: rgb(0, 0, 115);      /* Marginalia pmFrame */
+  --sb-accent-2: rgb(179, 89, 0);   /* Marginalia woFrame */
+  --sb-rule: #bdbdbd;               /* Marginalia ruleGray */
+
+  /* Exact Marginalia paper print palette */
+  --sb-pm-frame: rgb(0, 0, 115);
+  --sb-pm-bg: rgb(247, 247, 255);
+  --sb-wo-frame: rgb(179, 89, 0);
+  --sb-wo-bg: rgb(255, 249, 242);
+  --sb-we-frame: rgb(115, 115, 115);
+  --sb-we-bg: rgb(250, 250, 250);
+  --sb-gf-frame: rgb(0, 89, 0);
+  --sb-gf-bg: rgb(247, 255, 247);
+
+  --sb-fig-surface: #ffffff;
+  --sb-fig-border: #d4d4d8;
+}
+
+/* ── Shell layout: sticky left sidebar + main reading column ────────── */
+.mg-book-shell {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: calc(100vh - 65px);
+  background: var(--sb-bg);
+  color: var(--sb-text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (min-width: 1024px) {
+  .mg-book-shell {
+    grid-template-columns: 270px minmax(0, 1fr);
+  }
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────────── */
+.mg-sidebar {
+  border-bottom: 1px solid var(--sb-line);
+  background: var(--sb-surface);
+  padding: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .mg-sidebar {
+    position: sticky;
+    top: 65px;
+    align-self: start;
+    height: calc(100vh - 65px);
+    overflow-y: auto;
+    border-bottom: none;
+    border-right: 1px solid var(--sb-line);
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-line) transparent;
+  }
+}
+
+.mg-standalone-body .mg-sidebar {
+  top: 0;
+  height: 100vh;
+}
+
+.mg-sidebar-head {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--sb-line);
+  margin-bottom: 1rem;
+}
+
+.mg-book-link {
+  display: block;
+  font-family: "STIX Two Text", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--sb-text);
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+.mg-book-link:hover {
+  color: var(--sb-accent);
+}
+
+.mg-sidebar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.mg-sidebar-nav {
+  display: none;
+}
+
+.mg-sidebar-nav.is-open {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .mg-sidebar-nav {
+    display: block;
+  }
+
+  .mg-mobile-toc-btn {
+    display: none;
+  }
+}
+
+.mg-theme-btn,
+.mg-pdf-btn {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--sb-line);
+  border-radius: 3px;
+  background: var(--sb-bg);
+  color: var(--sb-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.mg-theme-btn:hover,
+.mg-pdf-btn:hover {
+  border-color: var(--sb-accent);
+  color: var(--sb-accent);
+}
+
+.mg-ch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mg-part-divider {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sb-accent);
+  padding: 0.85rem 0.5rem 0.3rem;
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--sb-line);
+}
+
+.mg-part-divider:first-child {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0.2rem;
+}
+
+.mg-toc-part {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sb-accent);
+  padding: 1.15rem 0.4rem 0.35rem;
+  border-bottom: 1px solid var(--sb-line);
+}
+
+.mg-chapter-part {
+  display: block;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sb-muted);
+  margin-bottom: 0.25rem;
+}
+
+.mg-ch-item > a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.42rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--sb-muted);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mg-ch-item > a:hover {
+  background: var(--sb-surface-2);
+  color: var(--sb-text);
+}
+
+.mg-ch-item.is-active > a {
+  color: var(--sb-accent);
+  font-weight: 600;
+  background: var(--sb-surface-2);
+}
+
+.mg-ch-num {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  min-width: 1.4em;
+  opacity: 0.85;
+}
+
+.mg-sec-list {
+  list-style: none;
+  margin: 0.25rem 0 0.5rem 1.2rem;
+  padding-left: 0.7rem;
+  border-left: 1px solid var(--sb-line);
+}
+
+.mg-sec-item a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.22rem 0;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--sb-muted);
+  text-decoration: none;
+}
+
+.mg-sec-item--h3 {
+  padding-left: 0.75rem;
+}
+
+.mg-sec-item a:hover,
+.mg-sec-item a.is-active {
+  color: var(--sb-accent);
+}
+
+.mg-sec-badge {
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+/* ── Main Reading Area & Tufte 3-Column Margin System ──────────────── */
+.mg-main {
+  padding: 2.5rem 1.5rem 5rem;
+  max-width: 52rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* On wide screens, expand container so margin notes float cleanly into the right gutter */
+@media (min-width: 1440px) {
+  .mg-main {
+    max-width: 72rem;
+    padding: 3rem 2rem 6rem 3rem;
+  }
+
+  .mg-prose,
+  .mg-chapter-header,
+  .mg-pager {
+    max-width: 46rem;
+  }
+
+  .mg-margin {
+    float: right;
+    clear: right;
+    width: 17.5rem;
+    margin: 0.25rem -20.5rem 1.2rem 1.5rem !important;
+  }
+}
+
+.mg-chapter-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.65rem;
+  border-bottom: 1.5px solid var(--sb-rule);
+  margin-bottom: 2rem;
+}
+
+.mg-chapter-header h1 {
+  font-family: "STIX Two Text", Georgia, serif;
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0.2rem 0 0;
+  color: var(--sb-text);
+}
+
+.mg-chapter-kicker {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sb-accent);
+  display: block;
+}
+
+.mg-chapter-big-num {
+  font-family: "STIX Two Text", Georgia, serif;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--sb-accent);
+}
+
+/* ── Prose Typography ───────────────────────────────────────────────── */
+.mg-prose {
+  font-family: "STIX Two Text", Georgia, "Times New Roman", serif;
+  font-size: 1.07rem;
+  line-height: 1.72;
+  color: var(--sb-text);
+}
+
+.mg-prose h2 {
+  font-family: "STIX Two Text", Georgia, serif;
+  font-size: 1.48rem;
+  font-weight: 700;
+  margin: 2.4rem 0 0.7rem;
+  color: var(--sb-text);
+  scroll-margin-top: 84px;
+}
+
+.mg-prose h3 {
+  font-family: "STIX Two Text", Georgia, serif;
+  font-size: 1.18rem;
+  font-weight: 700;
+  margin: 1.8rem 0 0.55rem;
+  color: var(--sb-text);
+  scroll-margin-top: 84px;
+}
+
+.mg-prose h4 {
+  font-size: 1.02rem;
+  font-style: italic;
+  font-weight: 700;
+  margin: 1.4rem 0 0.4rem;
+}
+
+.mg-sec-num {
+  color: var(--sb-accent);
+  margin-right: 0.55rem;
+  font-weight: 700;
+}
+
+.mg-prose p {
+  margin: 0.95rem 0;
+}
+
+.mg-prose a {
+  color: var(--sb-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.mg-defi {
+  color: var(--sb-accent);
+  font-weight: 700;
+}
+
+.mg-circled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25em;
+  height: 1.25em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8em;
+  line-height: 1;
+  vertical-align: 0.08em;
+  margin: 0 0.08em;
+}
+
+.mg-list {
+  margin: 0.9rem 0;
+  padding-left: 1.45rem;
+}
+
+ul.mg-list {
+  list-style: none;
+}
+
+ul.mg-list > li {
+  position: relative;
+  margin: 0.35rem 0;
+}
+
+ul.mg-list > li::before {
+  content: "▸";
+  color: var(--sb-accent);
+  position: absolute;
+  left: -1.15rem;
+  font-size: 0.88em;
+}
+
+ol.mg-list > li {
+  margin: 0.35rem 0;
+}
+
+ol.mg-list--alpha {
+  list-style-type: lower-alpha;
+}
+
+ol.mg-list--roman {
+  list-style-type: lower-roman;
+}
+
+ol.mg-list--circled {
+  list-style: none;
+  counter-reset: mg-circled;
+  padding-left: 2rem;
+}
+
+ol.mg-list--circled > li {
+  position: relative;
+  counter-increment: mg-circled;
+  margin: 0.45rem 0;
+}
+
+ol.mg-list--circled > li::before {
+  content: counter(mg-circled);
+  position: absolute;
+  left: -1.85rem;
+  top: 0.24em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.32em;
+  height: 1.32em;
+  border: 1px solid var(--sb-accent);
+  border-radius: 999px;
+  color: var(--sb-accent);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72em;
+  line-height: 1;
+}
+
+.mg-list > li.mg-li--plain,
+.mg-list > li.mg-li--custom {
+  list-style: none;
+}
+
+.mg-list > li.mg-li--plain::before,
+.mg-list > li.mg-li--custom::before {
+  content: none;
+}
+
+.mg-li-label {
+  font-weight: 600;
+  color: var(--sb-accent);
+  margin-right: 0.3rem;
+}
+
+.mg-prose code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.84em;
+  padding: 0.12em 0.35em;
+  border-radius: 3px;
+  background: var(--sb-surface);
+  border: 1px solid var(--sb-line);
+}
+
+.mg-code-wrap {
+  margin: 1.35rem 0;
+}
+
+.mg-code {
+  margin: 0;
+  padding: 0.9rem 1.05rem;
+  background: var(--sb-surface);
+  border-left: 3px solid var(--sb-accent);
+  border-radius: 0 3px 3px 0;
+  overflow-x: auto;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.mg-code code {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.mg-code-caption {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.76rem;
+  color: var(--sb-muted);
+  margin-top: 0.4rem;
+}
+
+/* ── Equations ──────────────────────────────────────────────────────── */
+.mg-eq-block {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
+  margin: 1rem 0;
+  scroll-margin-top: 84px;
+}
+
+.mg-eq-block .katex-display {
+  margin: 0;
+  text-align: center;
+}
+
+.mg-eq-block .katex-display > .katex {
+  display: inline-block;
+  min-width: 100%;
+  box-sizing: border-box;
+}
+
+.mg-eq-block .katex-display > .katex > .katex-html {
+  display: inline-block;
+  min-width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  text-align: center;
+}
+
+.mg-eq-block .katex-display > .katex > .katex-html:has(> .tag) {
+  padding-left: 4.5em;
+  padding-right: 4.5em;
+}
+
+.mg-eq-block .katex-display > .katex > .katex-html > .tag {
+  position: absolute;
+  right: 0.25em;
+}
+
+.mg-eq-anchor {
+  display: block;
+  scroll-margin-top: 84px;
+}
+
+.mg-xref,
+.mg-cite {
+  color: var(--sb-accent);
+  text-decoration: none;
+}
+
+.mg-xref:hover,
+.mg-cite:hover {
+  text-decoration: underline;
+}
+
+.mg-xref--missing {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+/* ── Four Marginalia Fixed-Role Callout Boxes ───────────────────────────── */
+.mg-box {
+  margin: 1.3rem 0;
+  padding: 0.7rem 1rem 0.75rem 1.05rem;
+  border-left: 3px solid var(--sb-pm-frame);
+  background: var(--sb-pm-bg);
+  font-size: 0.97rem;
+  line-height: 1.62;
+}
+
+.mg-box-title {
+  font-family: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  color: var(--sb-pm-frame);
+}
+
+.mg-box-body > :first-child { margin-top: 0; }
+.mg-box-body > :last-child { margin-bottom: 0; }
+
+.mg-box--watchout {
+  border-left-color: var(--sb-wo-frame);
+  background: var(--sb-wo-bg);
+}
+.mg-box--watchout .mg-box-title { color: var(--sb-wo-frame); }
+
+.mg-box--workedexample {
+  border-left-color: var(--sb-we-frame);
+  background: var(--sb-we-bg);
+}
+.mg-box--workedexample .mg-box-title { color: var(--sb-we-frame); }
+
+.mg-box--goingfurther {
+  border-left-color: var(--sb-gf-frame);
+  background: var(--sb-gf-bg);
+}
+.mg-box--goingfurther .mg-box-title { color: var(--sb-gf-frame); }
+
+/* ── Theorem / Axiom / Definition / Exercise / Proof / Solution ────── */
+.mg-thm {
+  margin: 1.25rem 0;
+  scroll-margin-top: 84px;
+}
+
+.mg-thm-head {
+  font-weight: 700;
+  display: inline;
+  margin-right: 0.35rem;
+}
+
+.mg-thm-head::after {
+  content: ".";
+}
+
+.mg-thm-head--remark {
+  font-weight: 400;
+  font-style: italic;
+}
+
+.mg-thm-body {
+  display: inline;
+}
+
+.mg-thm-body > p:first-child {
+  display: inline;
+}
+
+.mg-thm--theorem .mg-thm-body,
+.mg-thm--prop .mg-thm-body,
+.mg-thm--proposition .mg-thm-body,
+.mg-thm--lemma .mg-thm-body,
+.mg-thm--lemna .mg-thm-body,
+.mg-thm--cor .mg-thm-body,
+.mg-thm--corollary .mg-thm-body {
+  font-style: italic;
+}
+
+.mg-thm--exercise {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--sb-line);
+  border-left: 3px solid var(--sb-accent);
+  background: var(--sb-surface);
+  border-radius: 0 3px 3px 0;
+}
+
+.mg-thm--exercise .mg-thm-body {
+  display: block;
+  margin-top: 0.35rem;
+}
+
+.mg-thm--exercise .mg-thm-body > p:first-child {
+  display: block;
+  margin-top: 0;
+}
+
+.mg-proof {
+  margin: 1rem 0 1.25rem;
+  position: relative;
+}
+
+.mg-proof-label {
+  font-style: italic;
+  font-weight: 600;
+}
+
+.mg-proof-body {
+  display: inline;
+}
+
+.mg-proof-body > p:first-child {
+  display: inline;
+}
+
+.mg-qed {
+  float: right;
+  font-style: normal;
+  color: var(--sb-muted);
+}
+
+.mg-solution {
+  margin-top: 0.75rem;
+  border-top: 1px dashed var(--sb-line);
+  padding-top: 0.5rem;
+}
+
+.mg-solution summary {
+  cursor: pointer;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--sb-accent);
+  user-select: none;
+}
+
+.mg-solution-body {
+  margin-top: 0.55rem;
+  font-size: 0.96rem;
+}
+
+.mg-quote {
+  margin: 1.25rem 0;
+  padding: 0.3rem 0 0.3rem 1.15rem;
+  border-left: 2.5px solid var(--sb-accent);
+  font-style: italic;
+  color: var(--sb-muted);
+}
+
+/* ── Margin Notes & Margin Figures ──────────────────────────────────── */
+.mg-margin {
+  margin: 1.2rem 0;
+  font-family: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--sb-muted);
+}
+
+.mg-marginstep {
+  padding: 0.65rem 0.8rem;
+  background: var(--sb-surface);
+  border-top: 2px solid var(--sb-accent);
+  border-radius: 0 0 3px 3px;
+}
+
+@media (min-width: 1440px) {
+  .mg-marginstep {
+    background: transparent;
+    padding: 0.15rem 0 0;
+    border-top: none;
+  }
+}
+
+.mg-marginstep-title {
+  font-weight: 700;
+  color: var(--sb-accent);
+  padding-bottom: 0.2rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid var(--sb-rule);
+}
+
+.mg-marginstep-body > :first-child { margin-top: 0; }
+.mg-marginstep-body > :last-child { margin-bottom: 0; }
+
+.mg-marginfig figcaption {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--sb-muted);
+}
+
+/* ── Figures & Tables ───────────────────────────────────────────────── */
+.mg-figure {
+  margin: 1.5rem 0;
+  text-align: center;
+  scroll-margin-top: 84px;
+}
+
+.mg-figure-surface {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.75rem;
+  background: var(--sb-fig-surface);
+  border: 1px solid var(--sb-fig-border);
+  border-radius: 4px;
+}
+
+.mg-figure-surface img,
+.mg-figure-media img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.mg-figure figcaption {
+  font-family: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  font-size: 0.84rem;
+  color: var(--sb-muted);
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+.mg-table-wrap {
+  margin: 1.4rem 0;
+  scroll-margin-top: 84px;
+}
+
+.mg-table-caption {
+  font-family: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  font-size: 0.84rem;
+  color: var(--sb-muted);
+  margin-bottom: 0.45rem;
+}
+
+.mg-table-scroll {
+  overflow-x: auto;
+}
+
+.mg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.mg-table thead th {
+  border-top: 2px solid var(--sb-text);
+  border-bottom: 1px solid var(--sb-text);
+  padding: 0.55rem 0.75rem;
+  font-family: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  font-weight: 600;
+}
+
+.mg-table tbody td {
+  border-bottom: 1px solid var(--sb-line);
+  padding: 0.5rem 0.75rem;
+}
+
+.mg-table tbody tr:last-child td {
+  border-bottom: 2px solid var(--sb-text);
+}
+
+/* ── Footnotes & References ─────────────────────────────────────────── */
+.mg-fn-ref a {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72em;
+  text-decoration: none;
+  padding: 0 0.12em;
+}
+
+.mg-footnotes {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sb-rule);
+  font-size: 0.86rem;
+  color: var(--sb-muted);
+}
+
+.mg-footnotes ol {
+  padding-left: 1.3rem;
+}
+
+.mg-fn-back {
+  text-decoration: none;
+  margin-left: 0.25rem;
+}
+
+.mg-references {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.mg-ref-item {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--sb-line);
+  scroll-margin-top: 84px;
+}
+
+.mg-ref-label {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.82rem;
+  color: var(--sb-accent);
+}
+
+/* ── Cover Page ─────────────────────────────────────────────────────── */
+.mg-cover {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--sb-line);
+}
+
+@media (min-width: 768px) {
+  .mg-cover {
+    grid-template-columns: 1.25fr 0.75fr;
+  }
+}
+
+.mg-eyebrow {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sb-accent);
+  margin: 0 0 0.7rem;
+}
+
+.mg-cover-title {
+  font-family: "STIX Two Text", Georgia, serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.mg-cover-subtitle {
+  font-family: "STIX Two Text", Georgia, serif;
+  font-style: italic;
+  font-size: 1.18rem;
+  color: var(--sb-muted);
+  margin: 0.65rem 0 0;
+}
+
+.mg-cover-authors {
+  font-size: 0.92rem;
+  color: var(--sb-text);
+  margin: 1rem 0 0;
+}
+
+.mg-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1.05rem;
+}
+
+.mg-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.62rem;
+  border: 1px solid var(--sb-line);
+  border-radius: 999px;
+  background: var(--sb-surface);
+  color: var(--sb-muted);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.mg-cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.35rem;
+}
+
+.mg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.05rem;
+  border: 1px solid var(--sb-accent);
+  border-radius: 3px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--sb-accent);
+  background: transparent;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mg-btn:hover,
+.mg-btn--primary {
+  background: var(--sb-accent);
+  color: var(--sb-bg);
+}
+
+.mg-btn--primary:hover {
+  opacity: 0.9;
+}
+
+.mg-btn--ghost {
+  border-color: var(--sb-line);
+  color: var(--sb-text);
+  background: var(--sb-surface);
+}
+
+.mg-btn--ghost:hover {
+  border-color: var(--sb-accent);
+  color: var(--sb-accent);
+  background: var(--sb-surface-2);
+}
+
+.mg-repo-btn {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--sb-line);
+  border-radius: 3px;
+  background: var(--sb-bg);
+  color: var(--sb-text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.mg-repo-btn:hover {
+  border-color: var(--sb-accent);
+  color: var(--sb-accent);
+}
+
+.mg-cover-art img {
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+  display: block;
+  border: 1px solid var(--sb-line);
+  border-radius: 4px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+
+.mg-dedication {
+  margin: 1.8rem 0;
+  text-align: right;
+  font-style: italic;
+  color: var(--sb-muted);
+  border: none;
+  white-space: pre-line;
+  line-height: 1.7;
+}
+
+.mg-cover-toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--sb-line);
+}
+
+.mg-cover-toc li a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  padding: 0.75rem 0.4rem;
+  border-bottom: 1px solid var(--sb-line);
+  color: var(--sb-text);
+  text-decoration: none;
+  font-family: "STIX Two Text", Georgia, serif;
+  font-size: 1.08rem;
+}
+
+.mg-cover-toc li a:hover {
+  color: var(--sb-accent);
+  background: var(--sb-surface);
+}
+
+.mg-toc-num {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--sb-accent);
+  min-width: 2rem;
+}
+
+/* ── Previous / Next Pager ──────────────────────────────────────────── */
+.mg-pager {
+  margin-top: 3.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--sb-line);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.mg-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--sb-line);
+  border-radius: 3px;
+  text-decoration: none;
+  color: var(--sb-text);
+  transition: border-color 0.15s ease;
+}
+
+.mg-pager-link:hover {
+  border-color: var(--sb-accent);
+  color: var(--sb-accent);
+}
+
+.mg-pager-link--next {
+  text-align: right;
+}
+
+.mg-pager-dir {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--sb-muted);
+}
+
+.mg-hr {
+  border: none;
+  border-top: 1px solid var(--sb-line);
+  margin: 2rem 0;
+}

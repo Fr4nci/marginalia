@@ -1,0 +1,73 @@
+\begin{tikzpicture}[
+    font=\sffamily,
+    state/.style={
+        circle, draw, thick,
+        fill=white, minimum size=8mm
+    },
+    flow/.style={
+        thick, -{Latex[length=2.5mm]}
+    },
+    note/.style={
+        align=center,
+        font=\small,
+        text width=6cm
+    }
+]
+    \foreach \x/\col in {0/rev,7/irr}{
+        \draw[
+            rounded corners=5pt,
+            draw=\col!55,
+            fill=\col!4
+        ] (\x,0) rectangle +(6.6,6.0);
+    }
+
+    \node[font=\bfseries\large,text=rev]
+        at (3.3,5.2) {Reversible};
+    \node[font=\bfseries\large,text=irr]
+        at (10.3,5.2) {Irreversible: friction};
+
+    % Reversible process
+    \node[state] (A) at (1.2,3.5) {$A$};
+    \node[state] (B) at (5.4,3.5) {$B$};
+
+    \draw[flow,rev]
+        (A) to[bend left=27]
+        node[above,font=\small] {Forward process} (B);
+
+    \draw[flow,rev]
+        (B) to[bend left=27]
+        node[below,font=\small] {Reverse process} (A);
+
+    \node[note] at (3.3,1.6)
+        {Equilibrium states along the path;\\
+         no dissipative effects.};
+
+    \node[note,text=rev,font=\small\bfseries]
+        at (3.3,0.5)
+        {System AND surroundings restored.};
+
+    % Irreversible process
+    \node[state] (C) at (8.2,3.5) {$A$};
+    \node[state] (D) at (12.4,3.5) {$B$};
+
+    \draw[flow,irr]
+        (C) to[bend left=27]
+        node[above,font=\small] {Forward process} (D);
+
+    \draw[flow,irr,dashed]
+        (D) to[bend left=27]
+        node[below,font=\small] {Restore the system} (C);
+
+    \node[note] at (10.3,1.6)
+        {Motion can be arbitrarily slow;\\
+         friction still dissipates energy.};
+
+    \node[note,text=irr,font=\small\bfseries]
+        at (10.3,0.5)
+        {System restored;\\surroundings changed.};
+
+    \node[note,text width=13cm,font=\small]
+        at (6.8,-0.6)
+        {$A$ and $B$ denote equilibrium states of the system.\\
+         Quasi-static motion alone does not guarantee reversibility.};
+\end{tikzpicture}

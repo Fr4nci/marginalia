@@ -1,0 +1,38 @@
+{
+  "name": "marginalia",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Turn Markdown or existing LaTeX lecture notes into a Tufte-style PDF and a synchronized interactive web book (standalone HTML or Next.js).",
+  "license": "MIT",
+  "bin": {
+    "marginalia": "./engine/cli.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "latex",
+    "pdf",
+    "html",
+    "katex",
+    "lecture-notes",
+    "book-template",
+    "tufte",
+    "sidenotes",
+    "nextjs",
+    "static-site"
+  ],
+  "scripts": {
+    "build": "node engine/cli.js build",
+    "build:pdf": "node engine/cli.js pdf",
+    "build:web": "node engine/cli.js web",
+    "preview": "node engine/cli.js preview",
+    "export:site": "node engine/cli.js export-site",
+    "remove:site": "node engine/cli.js remove-site",
+    "clean": "node engine/cli.js clean"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "katex": "^0.16.21"
+  }
+}

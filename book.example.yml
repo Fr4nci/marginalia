@@ -1,0 +1,60 @@
+# Marginalia — starter configuration (copy to book.yml)
+slug: statistical-physics-demo
+title: "Notes on Statistical Physics"
+subtitle: "Information, calculations and physical meaning"
+authors:
+  - "Author Name"
+institution: "Your University"
+year: "2026/2027"
+date: "2026-12-29"
+course: "Statistical Physics"
+excerpt: "Dual-output lecture notes built with Marginalia: synchronized PDF (LaTeX) and web chapters with margin notes, TikZ SVGs, and collapsible solutions."
+tags:
+  - "statistical-physics"
+  - "thermodynamics"
+  - "lecture-notes"
+lang: "en"                    # "en" | "it"
+cover: "figures/cover.png"   # resolved inside latex_dir first; omit to use PDF page 1
+dedication: |                 # Single string, multi-line block (|), or YAML list
+  To all beloved ones.
+  With gratitude.
+bibliography: "references.bib"
+cite_style: "numeric"        # numeric | alphabetic
+pdf_engine: "pdflatex"       # pdflatex | lualatex
+default_web_theme: "dark"    # dark | light
+
+# Optional: extra LaTeX lines injected into standalone TikZ -> SVG compilation
+# tikz_preamble: |
+#   \usepackage{circuitikz}
+#   \tikzset{mybox/.style={draw, rounded corners}}
+
+# Optional companion repository link (code, Jupyter notebooks, datasets)
+# repo_url: "https://github.com/username/your-notes-repo"
+# repo_label: "GitHub"
+
+# Optional: web frontpage intro separate from the PDF preface
+frontpage_intro_title: "About these notes"
+frontpage_intro: |
+  Welcome to the **web edition** of these lecture notes. Companion code and
+  Jupyter notebooks are available in the repository linked above.
+
+# Site integration options
+site_route: "notes"          # URL & folder prefix ("notes", "books", "docs", ...)
+show_in_notes: true          # false hides the book from the listing page
+notes_display: "card"        # "card" | "row" | "hidden"
+
+# Native Markdown + LaTeX source (supports optional `part:` grouping)
+preface: "chapters/00-introduction.md"
+chapters:
+  - part: "Foundations"
+    id: "part:foundations"
+    chapters:
+      - "chapters/01-thermodynamics.md"
+      - "chapters/02-statistical-ensembles.md"
+appendices:
+  - "chapters/A-saddle-point.md"
+
+# ── Alternatively, point to an existing LaTeX / PDF project ───────────
+# latex_dir: "/path/to/your/latex-project"
+# latex_main: "main.tex"      # auto-discovers \part, \include/\input & \appendix
+# prebuilt_pdf: "main.pdf"    # optional: reuse compiled PDF instead of recompiling
