@@ -220,6 +220,7 @@ export function discoverChaptersFromMainTex(absMainPath, sourceDir) {
           id = lblInTitle[1].trim();
           title = title.replace(lblInTitle[0], "");
         }
+        title = title.replace(/\\(?:this)?pagestyle\s*\{[^}]*\}/g, "");
         pos = titleGrp.end;
         const trail = body.slice(pos).match(/^\s*\\label\{([^}]+)\}/);
         if (trail) {
