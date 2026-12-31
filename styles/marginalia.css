@@ -10,6 +10,14 @@
   font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   background: var(--sb-bg);
   color: var(--sb-text);
+  overflow-x: clip;
+}
+
+.mg-book-shell,
+.mg-book-shell *,
+.mg-book-shell *::before,
+.mg-book-shell *::after {
+  box-sizing: border-box;
 }
 
 :root[data-book-theme="dark"],
@@ -68,12 +76,18 @@
 
 /* ── Shell layout: sticky left sidebar + main reading column ────────── */
 .mg-book-shell {
+  --mg-header-offset: 65px;
   display: grid;
-  grid-template-columns: 1fr;
-  min-height: calc(100vh - 65px);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: calc(100vh - var(--mg-header-offset));
   background: var(--sb-bg);
   color: var(--sb-text);
+  overflow-x: clip;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mg-standalone-body .mg-book-shell {
+  --mg-header-offset: 0px;
 }
 
 @media (min-width: 1024px) {
@@ -84,17 +98,23 @@
 
 /* ── Sidebar ────────────────────────────────────────────────────────── */
 .mg-sidebar {
+  position: sticky;
+  top: var(--mg-header-offset);
+  z-index: 30;
+  min-width: 0;
   border-bottom: 1px solid var(--sb-line);
   background: var(--sb-surface);
-  padding: 1.25rem;
+  padding: 0.7rem 1rem;
 }
 
 @media (min-width: 1024px) {
   .mg-sidebar {
     position: sticky;
-    top: 65px;
+    top: var(--mg-header-offset);
+    z-index: auto;
     align-self: start;
-    height: calc(100vh - 65px);
+    height: calc(100vh - var(--mg-header-offset));
+    padding: 1.25rem;
     overflow-y: auto;
     border-bottom: none;
     border-right: 1px solid var(--sb-line);
@@ -103,15 +123,18 @@
   }
 }
 
-.mg-standalone-body .mg-sidebar {
-  top: 0;
-  height: 100vh;
+.mg-sidebar-head {
+  padding-bottom: 0;
+  border-bottom: none;
+  margin-bottom: 0;
 }
 
-.mg-sidebar-head {
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--sb-line);
-  margin-bottom: 1rem;
+@media (min-width: 1024px) {
+  .mg-sidebar-head {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--sb-line);
+    margin-bottom: 1rem;
+  }
 }
 
 .mg-book-link {
@@ -131,8 +154,15 @@
 .mg-sidebar-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.45rem;
-  margin-top: 0.75rem;
+  margin-top: 0.55rem;
+}
+
+@media (min-width: 1024px) {
+  .mg-sidebar-actions {
+    margin-top: 0.75rem;
+  }
 }
 
 .mg-sidebar-nav {
@@ -141,24 +171,50 @@
 
 .mg-sidebar-nav.is-open {
   display: block;
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--sb-line);
+  max-height: calc(100vh - var(--mg-header-offset) - 7.5rem);
+  max-height: calc(100dvh - var(--mg-header-offset) - 7.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mg-mobile-toc-btn {
+  margin-left: auto;
+}
+
+.mg-mobile-toc-btn[aria-expanded="true"] {
+  border-color: var(--sb-accent);
+  color: var(--sb-accent);
 }
 
 @media (min-width: 1024px) {
-  .mg-sidebar-nav {
+  .mg-sidebar-nav,
+  .mg-sidebar-nav.is-open {
     display: block;
-  }
-
-  .mg-mobile-toc-btn {
-    display: none;
+    max-height: none;
+    overflow: visible;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
   }
 }
 
 .mg-theme-btn,
-.mg-pdf-btn {
+.mg-pdf-btn,
+.mg-repo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 0.7rem;
+  font-size: 0.74rem;
+  line-height: 1;
   letter-spacing: 0.04em;
-  padding: 0.3rem 0.6rem;
+  min-height: 34px;
+  padding: 0.35rem 0.65rem;
   border: 1px solid var(--sb-line);
   border-radius: 3px;
   background: var(--sb-bg);
@@ -168,8 +224,23 @@
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
+@media (min-width: 1024px) {
+  .mg-theme-btn,
+  .mg-pdf-btn,
+  .mg-repo-btn {
+    min-height: auto;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.7rem;
+  }
+
+  .mg-mobile-toc-btn {
+    display: none;
+  }
+}
+
 .mg-theme-btn:hover,
-.mg-pdf-btn:hover {
+.mg-pdf-btn:hover,
+.mg-repo-btn:hover {
   border-color: var(--sb-accent);
   color: var(--sb-accent);
 }
@@ -223,13 +294,20 @@
   display: flex;
   align-items: baseline;
   gap: 0.55rem;
-  padding: 0.42rem 0.5rem;
+  padding: 0.55rem 0.55rem;
   border-radius: 3px;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   line-height: 1.35;
   color: var(--sb-muted);
   text-decoration: none;
   transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@media (min-width: 1024px) {
+  .mg-ch-item > a {
+    padding: 0.42rem 0.5rem;
+    font-size: 0.85rem;
+  }
 }
 
 .mg-ch-item > a:hover {
@@ -261,12 +339,19 @@
   display: flex;
   align-items: baseline;
   gap: 0.4rem;
-  padding: 0.22rem 0;
+  padding: 0.35rem 0;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   line-height: 1.4;
   color: var(--sb-muted);
   text-decoration: none;
+}
+
+@media (min-width: 1024px) {
+  .mg-sec-item a {
+    padding: 0.22rem 0;
+    font-size: 0.72rem;
+  }
 }
 
 .mg-sec-item--h3 {
@@ -285,6 +370,7 @@
 
 /* ── Main Reading Area & Tufte 3-Column Margin System ──────────────── */
 .mg-main {
+  min-width: 0;
   padding: 2.5rem 1.5rem 5rem;
   max-width: 52rem;
   width: 100%;
@@ -363,7 +449,7 @@
   font-weight: 700;
   margin: 2.4rem 0 0.7rem;
   color: var(--sb-text);
-  scroll-margin-top: 84px;
+  scroll-margin-top: calc(var(--mg-header-offset) + 7.5rem);
 }
 
 .mg-prose h3 {
@@ -372,7 +458,7 @@
   font-weight: 700;
   margin: 1.8rem 0 0.55rem;
   color: var(--sb-text);
-  scroll-margin-top: 84px;
+  scroll-margin-top: calc(var(--mg-header-offset) + 7.5rem);
 }
 
 .mg-prose h4 {
@@ -541,7 +627,7 @@ ol.mg-list--circled > li::before {
   overflow-y: hidden;
   padding: 0.35rem 0;
   margin: 1rem 0;
-  scroll-margin-top: 84px;
+  scroll-margin-top: calc(var(--mg-header-offset) + 7.5rem);
 }
 
 .mg-eq-block .katex-display {
@@ -575,7 +661,7 @@ ol.mg-list--circled > li::before {
 
 .mg-eq-anchor {
   display: block;
-  scroll-margin-top: 84px;
+  scroll-margin-top: calc(var(--mg-header-offset) + 7.5rem);
 }
 
 .mg-xref,
@@ -636,7 +722,7 @@ ol.mg-list--circled > li::before {
 /* ── Theorem / Axiom / Definition / Exercise / Proof / Solution ────── */
 .mg-thm {
   margin: 1.25rem 0;
-  scroll-margin-top: 84px;
+  scroll-margin-top: calc(var(--mg-header-offset) + 7.5rem);
 }
 
 .mg-thm-head {
@@ -786,7 +872,7 @@ ol.mg-list--circled > li::before {
 .mg-figure {
   margin: 1.5rem 0;
   text-align: center;
-  scroll-margin-top: 84px;
+  scroll-margin-top: calc(var(--mg-header-offset) + 7.5rem);
 }
 
 .mg-figure-surface {
@@ -816,7 +902,7 @@ ol.mg-list--circled > li::before {
 
 .mg-table-wrap {
   margin: 1.4rem 0;
-  scroll-margin-top: 84px;
+  scroll-margin-top: calc(var(--mg-header-offset) + 7.5rem);
 }
 
 .mg-table-caption {
@@ -890,7 +976,7 @@ ol.mg-list--circled > li::before {
   gap: 0.6rem;
   padding: 0.6rem 0;
   border-bottom: 1px solid var(--sb-line);
-  scroll-margin-top: 84px;
+  scroll-margin-top: calc(var(--mg-header-offset) + 7.5rem);
 }
 
 .mg-ref-label {
@@ -926,7 +1012,7 @@ ol.mg-list--circled > li::before {
 
 .mg-cover-title {
   font-family: "STIX Two Text", Georgia, serif;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(1.65rem, 6.5vw, 3rem);
   line-height: 1.1;
   margin: 0;
 }
@@ -1124,3 +1210,259 @@ ol.mg-list--circled > li::before {
   border-top: 1px solid var(--sb-line);
   margin: 2rem 0;
 }
+
+/* ── Desktop Anchor Scroll Offset ───────────────────────────────────── */
+@media (min-width: 1024px) {
+  .mg-prose h2,
+  .mg-prose h3,
+  .mg-eq-block,
+  .mg-eq-anchor,
+  .mg-thm,
+  .mg-figure,
+  .mg-table-wrap,
+  .mg-ref-item {
+    scroll-margin-top: calc(var(--mg-header-offset) + 20px);
+  }
+}
+
+/* ── Phone Responsive Layout (≤ 640px) ──────────────────────────────── */
+@media (max-width: 640px) {
+  .mg-main {
+    padding: 1.35rem max(1rem, env(safe-area-inset-right)) 3.25rem max(1rem, env(safe-area-inset-left));
+  }
+
+  .mg-book-link {
+    font-size: 0.98rem;
+    line-height: 1.25;
+  }
+
+  .mg-chapter-header {
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    padding-bottom: 0.55rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .mg-chapter-header > div {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .mg-chapter-header h1 {
+    font-size: clamp(1.42rem, 5.8vw, 1.85rem);
+    overflow-wrap: break-word;
+  }
+
+  .mg-chapter-big-num {
+    font-size: 1.85rem;
+    flex-shrink: 0;
+  }
+
+  .mg-prose {
+    font-size: 0.98rem;
+    line-height: 1.66;
+    overflow-wrap: break-word;
+  }
+
+  .mg-prose h2 {
+    font-size: 1.26rem;
+    margin: 1.85rem 0 0.6rem;
+  }
+
+  .mg-prose h3 {
+    font-size: 1.08rem;
+    margin: 1.45rem 0 0.45rem;
+  }
+
+  .mg-prose h4 {
+    font-size: 0.98rem;
+    margin: 1.15rem 0 0.35rem;
+  }
+
+  .mg-prose p {
+    margin: 0.8rem 0;
+  }
+
+  .mg-eq-block {
+    margin: 0.85rem 0;
+    padding: 0.3rem 0;
+    font-size: 0.9rem;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mg-eq-block .katex-display > .katex > .katex-html:has(> .tag) {
+    padding-left: 0.25em;
+    padding-right: 3.2em;
+  }
+
+  .mg-list {
+    padding-left: 1.25rem;
+  }
+
+  ul.mg-list > li::before {
+    left: -1rem;
+  }
+
+  ol.mg-list--circled {
+    padding-left: 1.7rem;
+  }
+
+  ol.mg-list--circled > li::before {
+    left: -1.6rem;
+  }
+
+  .mg-box {
+    margin: 1rem 0;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.92rem;
+    line-height: 1.56;
+  }
+
+  .mg-thm--exercise {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .mg-quote {
+    margin: 1rem 0;
+    padding: 0.25rem 0 0.25rem 0.85rem;
+  }
+
+  .mg-margin {
+    margin: 1rem 0;
+  }
+
+  .mg-marginstep {
+    padding: 0.6rem 0.75rem;
+  }
+
+  .mg-code {
+    padding: 0.75rem 0.85rem;
+    font-size: 0.76rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mg-solution summary {
+    padding: 0.25rem 0;
+    font-size: 0.8rem;
+  }
+
+  .mg-figure {
+    margin: 1.2rem 0;
+  }
+
+  .mg-figure-surface {
+    padding: 0.45rem;
+  }
+
+  .mg-table-scroll {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mg-table {
+    font-size: 0.86rem;
+  }
+
+  .mg-table thead th,
+  .mg-table tbody td {
+    padding: 0.42rem 0.55rem;
+  }
+
+  .mg-fn-ref a {
+    padding: 0.15em 0.25em;
+  }
+
+  .mg-footnotes {
+    margin-top: 2rem;
+    font-size: 0.84rem;
+    overflow-wrap: break-word;
+  }
+
+  .mg-ref-item {
+    grid-template-columns: minmax(2.4rem, auto) minmax(0, 1fr);
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .mg-ref-body {
+    overflow-wrap: anywhere;
+  }
+
+  .mg-cover {
+    gap: 1.35rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .mg-cover-title {
+    font-size: clamp(1.65rem, 6.5vw, 3rem);
+  }
+
+  .mg-cover-subtitle {
+    font-size: 1.02rem;
+  }
+
+  .mg-cover-art img {
+    max-width: 210px;
+  }
+
+  .mg-cover-actions {
+    gap: 0.55rem;
+    margin-top: 1.1rem;
+  }
+
+  .mg-btn {
+    min-height: 40px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.78rem;
+    justify-content: center;
+  }
+
+  .mg-dedication {
+    margin: 1.25rem 0;
+    font-size: 0.94rem;
+  }
+
+  .mg-cover-toc li a {
+    gap: 0.6rem;
+    padding: 0.68rem 0.25rem;
+    font-size: 0.98rem;
+  }
+
+  .mg-toc-num {
+    min-width: 1.5rem;
+    font-size: 0.76rem;
+  }
+
+  .mg-pager {
+    margin-top: 2.25rem;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .mg-pager > span:empty {
+    display: none;
+  }
+
+  .mg-pager-link {
+    padding: 0.75rem 0.9rem;
+    min-height: 48px;
+  }
+
+  .mg-pager-link--next {
+    text-align: left;
+  }
+}
+
+/* ── Compact Phones (≤ 480px) ───────────────────────────────────────── */
+@media (max-width: 480px) {
+  .mg-cover-actions {
+    flex-direction: column;
+  }
+
+  .mg-cover-actions .mg-btn {
+    width: 100%;
+  }
+}
+
