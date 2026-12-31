@@ -27,7 +27,7 @@ function buildStandaloneTikzTex(tikzCode, extraPreamble = "") {
 \\usepackage{tikz-3dplot}
 \\pgfplotsset{compat=newest, colormap/violet}
 \\usepgfplotslibrary{groupplots, fillbetween, polar}
-\\usetikzlibrary{positioning, arrows, arrows.meta, shapes, shapes.geometric, calc, 3d, patterns, intersections, angles, quotes, decorations.pathmorphing, decorations.markings}
+\\usetikzlibrary{positioning, arrows, arrows.meta, shapes, shapes.geometric, calc, 3d, patterns, intersections, angles, quotes, matrix, decorations.pathmorphing, decorations.markings}
 \\tdplotsetmaincoords{60}{110}
 \\input{letterfonts}
 \\input{macros}

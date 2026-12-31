@@ -712,7 +712,8 @@ function parseTexBlocks(src, sourceDir = null) {
       if (content && cap) {
         flush();
         const inc = extractIncludeGraphics(content.content);
-        const tikzMatch = content.content.match(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/);
+        const tikzMatch = content.content.match(/\\begin\{(tikzpicture|tikzcd|circuitikz)\}[\s\S]*?\\end\{\1\}/);
+        const tdplotMatch = content.content.match(/\\tdplotsetmaincoords\{[^}]*\}\{[^}]*\}/);
         const attrs = {
           classes: ["marginfig"],
           id: lbl?.content.trim() || null,
@@ -722,7 +723,11 @@ function parseTexBlocks(src, sourceDir = null) {
         if (inc.src) {
           attrs.src = inc.src;
         } else if (tikzMatch) {
-          children.push({ type: "tikz_code", content: tikzMatch[0] });
+          const code =
+            tikzMatch[1] === "tikzpicture" && tdplotMatch
+              ? `${tdplotMatch[0]}\n${tikzMatch[0]}`
+              : tikzMatch[0];
+          children.push({ type: "tikz_code", content: code });
         }
         blocks.push({ type: "div", attrs, children, raw: content.content });
         i = cap.end;
@@ -826,29 +831,34 @@ function parseTexBlocks(src, sourceDir = null) {
           continue;
         }
 
-        // Figures (supports both \includegraphics and inline tikzpicture)
-        if (env === "figure") {
+        // Figures (supports \includegraphics, tikzpicture, tikzcd, and circuitikz)
+        if (env === "figure" || env === "figure*") {
           flush();
           const { caption, rest: r1 } = extractCaption(body);
           const { id, rest: r2 } = extractLabel(r1);
           const inc = extractIncludeGraphics(r2);
-          const tikzMatch = r2.match(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/);
+          const tikzMatches = [...r2.matchAll(/\\begin\{(tikzpicture|tikzcd|circuitikz)\}[\s\S]*?\\end\{\1\}/g)];
           const tdplotMatch = r2.match(/\\tdplotsetmaincoords\{[^}]*\}\{[^}]*\}/);
           const attrs = { classes: ["figure"], id, caption };
           const children = [];
           if (inc.src) {
             attrs.src = inc.src;
-          } else if (tikzMatch) {
-            const code = tdplotMatch ? `${tdplotMatch[0]}\n${tikzMatch[0]}` : tikzMatch[0];
-            children.push({ type: "tikz_code", content: code });
+          } else if (tikzMatches.length > 0) {
+            for (const m of tikzMatches) {
+              const code =
+                m[1] === "tikzpicture" && tdplotMatch
+                  ? `${tdplotMatch[0]}\n${m[0]}`
+                  : m[0];
+              children.push({ type: "tikz_code", content: code });
+            }
           }
           blocks.push({ type: "div", attrs, children, raw: body });
           i = match.end;
           continue;
         }
 
-        // Standalone tikzpicture / tikzcd outside figure
-        if (env === "tikzpicture" || env === "tikzcd") {
+        // Standalone tikzpicture / tikzcd / circuitikz outside figure
+        if (env === "tikzpicture" || env === "tikzcd" || env === "circuitikz") {
           flush();
           blocks.push({ type: "tikz_code", content: src.slice(i, match.end) });
           i = match.end;
