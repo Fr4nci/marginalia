@@ -179,11 +179,11 @@ function normalizeInlineTex(raw = "") {
     c = c.replace(/\\url\{([^}]+)\}/g, "[$1]($1)");
     c = c.replace(/\\tdplotsetmaincoords\{[^}]*\}\{[^}]*\}/g, "");
     // Print-only LaTeX page/layout commands (3-arg, 2-arg, 1-arg, 0-arg)
-    c = c.replace(/\\addcontentsline\{[^}]*\}\{[^}]*\}\{[^}]*\}/g, "");
-    c = c.replace(/\\(?:markboth|setlength|addtolength|setcounter)\{[^}]*\}\{[^}]*\}/g, "");
-    c = c.replace(/\\(?:pagestyle|thispagestyle|markright|stepcounter|refstepcounter|pagenumbering)\{[^}]*\}/g, "");
+    c = c.replace(/\\addcontentsline\s*\{[^}]*\}\s*\{[^}]*\}\s*\{[^}]*\}/g, "");
+    c = c.replace(/\\(?:markboth|fancypagestyle|addtocontents|setlength|addtolength|setcounter)\s*\{[^}]*\}\s*\{[^}]*\}/g, "");
+    c = c.replace(/\\(?:pagestyle|thispagestyle|markright|stepcounter|refstepcounter|pagenumbering|afterpage|AtBeginShipoutNext|AtBeginShipout)\s*\{[^}]*\}/g, "");
     c = c.replace(/\\(?:pagebreak|nopagebreak|allowdisplaybreaks)(?:\[\d\])?/g, "");
-    c = c.replace(/\\(?:newpage|clearpage|cleardoublepage|vfill|hfill|smallskip|medskip|bigskip|phantomsection|sloppy|fussy|tableofcontents|listoffigures|listoftables|itshape|bfseries|rmfamily|sffamily|ttfamily|normalfont|upshape|scshape|mdseries)\b/g, "");
+    c = c.replace(/\\(?:newpage|clearpage|cleardoublepage|vfill|hfill|smallskip|medskip|bigskip|phantomsection|sloppy|fussy|tableofcontents|listoffigures|listoftables|itshape|bfseries|rmfamily|sffamily|ttfamily|normalfont|upshape|scshape|mdseries|protect)\b/g, "");
     c = c.replace(/\\noindent\b/g, "");
     c = c.replace(/\\par\b/g, " ");
     c = c.replace(/\\vspace\*?\{[^}]*\}/g, "");
@@ -206,12 +206,22 @@ function normalizeInlineTex(raw = "") {
   return s.trim();
 }
 
+function isUnescaped(str, idx) {
+  let backslashes = 0;
+  let k = idx - 1;
+  while (k >= 0 && str[k] === "\\") {
+    backslashes++;
+    k--;
+  }
+  return backslashes % 2 === 0;
+}
+
 function transformOutsideMath(str, fn) {
   let out = "";
   let i = 0;
   let buf = "";
   while (i < str.length) {
-    if (str[i] === "$" && str[i - 1] !== "\\") {
+    if (str[i] === "$" && isUnescaped(str, i)) {
       if (buf) {
         out += fn(buf);
         buf = "";
@@ -429,8 +439,64 @@ function flushParagraph(buf, blocks) {
   }
 }
 
+const PRINT_ONLY_CMD_ARITY = new Map([
+  ["addcontentsline", 3],
+  ["markboth", 2],
+  ["fancypagestyle", 2],
+  ["addtocontents", 2],
+  ["thispagestyle", 1],
+  ["pagestyle", 1],
+  ["markright", 1],
+  ["pagenumbering", 1],
+  ["afterpage", 1],
+  ["AtBeginShipoutNext", 1],
+  ["AtBeginShipout", 1],
+]);
+
+function stripPrintOnlyTexBlocks(tex) {
+  let out = "";
+  let i = 0;
+  while (i < tex.length) {
+    if (tex.startsWith("\\begin{", i)) {
+      const nameGrp = readBalanced(tex, i + 6, "{", "}");
+      if (nameGrp && RAW_CODE_ENVS.has(nameGrp.content.trim())) {
+        const env = nameGrp.content.trim();
+        const match = findMatchingEnvEnd(tex, nameGrp.end, env);
+        out += tex.slice(i, match.end);
+        i = match.end;
+        continue;
+      }
+    }
+    if (tex[i] === "\\") {
+      let endName = i + 1;
+      while (endName < tex.length && /[a-zA-Z]/.test(tex[endName])) endName++;
+      const cmd = tex.slice(i + 1, endName);
+      const arity = PRINT_ONLY_CMD_ARITY.get(cmd);
+      if (arity && !/[a-zA-Z]/.test(tex[endName] || "")) {
+        let pos = endName;
+        let ok = true;
+        for (let a = 0; a < arity; a++) {
+          const grp = readBalanced(tex, pos, "{", "}");
+          if (!grp) {
+            ok = false;
+            break;
+          }
+          pos = grp.end;
+        }
+        if (ok) {
+          i = pos;
+          continue;
+        }
+      }
+    }
+    out += tex[i];
+    i++;
+  }
+  return out;
+}
+
 export function parseTexDocument(texSource, options = {}) {
-  const clean = stripComments(texSource);
+  const clean = stripPrintOnlyTexBlocks(stripComments(texSource));
   const blocks = parseTexBlocks(clean, options.sourceDir || null);
   return { blocks, footnotes: {} };
 }
@@ -646,7 +712,8 @@ function parseTexBlocks(src, sourceDir = null) {
       if (content && cap) {
         flush();
         const inc = extractIncludeGraphics(content.content);
-        const tikzMatch = content.content.match(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/);
+        const tikzMatch = content.content.match(/\\begin\{(tikzpicture|tikzcd|circuitikz)\}[\s\S]*?\\end\{\1\}/);
+        const tdplotMatch = content.content.match(/\\tdplotsetmaincoords\{[^}]*\}\{[^}]*\}/);
         const attrs = {
           classes: ["marginfig"],
           id: lbl?.content.trim() || null,
@@ -656,7 +723,11 @@ function parseTexBlocks(src, sourceDir = null) {
         if (inc.src) {
           attrs.src = inc.src;
         } else if (tikzMatch) {
-          children.push({ type: "tikz_code", content: tikzMatch[0] });
+          const code =
+            tikzMatch[1] === "tikzpicture" && tdplotMatch
+              ? `${tdplotMatch[0]}\n${tikzMatch[0]}`
+              : tikzMatch[0];
+          children.push({ type: "tikz_code", content: code });
         }
         blocks.push({ type: "div", attrs, children, raw: content.content });
         i = cap.end;
@@ -760,29 +831,34 @@ function parseTexBlocks(src, sourceDir = null) {
           continue;
         }
 
-        // Figures (supports both \includegraphics and inline tikzpicture)
-        if (env === "figure") {
+        // Figures (supports \includegraphics, tikzpicture, tikzcd, and circuitikz)
+        if (env === "figure" || env === "figure*") {
           flush();
           const { caption, rest: r1 } = extractCaption(body);
           const { id, rest: r2 } = extractLabel(r1);
           const inc = extractIncludeGraphics(r2);
-          const tikzMatch = r2.match(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/);
+          const tikzMatches = [...r2.matchAll(/\\begin\{(tikzpicture|tikzcd|circuitikz)\}[\s\S]*?\\end\{\1\}/g)];
           const tdplotMatch = r2.match(/\\tdplotsetmaincoords\{[^}]*\}\{[^}]*\}/);
           const attrs = { classes: ["figure"], id, caption };
           const children = [];
           if (inc.src) {
             attrs.src = inc.src;
-          } else if (tikzMatch) {
-            const code = tdplotMatch ? `${tdplotMatch[0]}\n${tikzMatch[0]}` : tikzMatch[0];
-            children.push({ type: "tikz_code", content: code });
+          } else if (tikzMatches.length > 0) {
+            for (const m of tikzMatches) {
+              const code =
+                m[1] === "tikzpicture" && tdplotMatch
+                  ? `${tdplotMatch[0]}\n${m[0]}`
+                  : m[0];
+              children.push({ type: "tikz_code", content: code });
+            }
           }
           blocks.push({ type: "div", attrs, children, raw: body });
           i = match.end;
           continue;
         }
 
-        // Standalone tikzpicture / tikzcd outside figure
-        if (env === "tikzpicture" || env === "tikzcd") {
+        // Standalone tikzpicture / tikzcd / circuitikz outside figure
+        if (env === "tikzpicture" || env === "tikzcd" || env === "circuitikz") {
           flush();
           blocks.push({ type: "tikz_code", content: src.slice(i, match.end) });
           i = match.end;
@@ -871,7 +947,7 @@ function parseTexBlocks(src, sourceDir = null) {
     }
 
     // Inline math $...$ copied verbatim so paragraph splitter doesn't break inside it
-    if (src[i] === "$" && src[i - 1] !== "\\") {
+    if (src[i] === "$" && isUnescaped(src, i)) {
       let j = i + 1;
       while (j < src.length) {
         if (src[j] === "\\" && j + 1 < src.length) {

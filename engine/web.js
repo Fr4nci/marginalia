@@ -338,7 +338,10 @@ function renderPrevNext(prev, next) {
 
 function wrapStandaloneHtml(cfg, pageTitle, bodyHtml, navEntries, activeSlug, headings) {
   const defaultTheme = cfg.default_web_theme === "light" ? "light" : "dark";
-  const partWord = String(cfg.lang || "en").toLowerCase().startsWith("it") ? "Parte" : "Part";
+  const isIt = String(cfg.lang || "en").toLowerCase().startsWith("it");
+  const partWord = isIt ? "Parte" : "Part";
+  const tocOpenLabel = isIt ? "Capitoli" : "Chapters";
+  const tocCloseLabel = isIt ? "Chiudi" : "Hide TOC";
   let lastSidePartKey = null;
   const sidebarList = navEntries
     .map((ch) => {
@@ -393,9 +396,10 @@ function wrapStandaloneHtml(cfg, pageTitle, bodyHtml, navEntries, activeSlug, he
           <button type="button" class="mg-theme-btn" id="mg-theme-toggle" aria-label="Toggle light or dark theme">Theme</button>
           <a class="mg-pdf-btn" href="${escapeHtml(cfg.slug)}.pdf" download>PDF</a>
           ${cfg.repo_url ? `<a class="mg-repo-btn" href="${escapeHtml(cfg.repo_url)}" target="_blank" rel="noopener">${escapeHtml(cfg.repo_label || "Repo")} ↗</a>` : ""}
+          <button type="button" class="mg-theme-btn mg-mobile-toc-btn" id="mg-toc-toggle" aria-expanded="false" aria-controls="mg-sidebar-nav">${tocOpenLabel}</button>
         </div>
       </div>
-      <nav aria-label="Book chapters"><ul class="mg-ch-list">${sidebarList}</ul></nav>
+      <nav id="mg-sidebar-nav" class="mg-sidebar-nav" aria-label="Book chapters"><ul class="mg-ch-list">${sidebarList}</ul></nav>
     </aside>
     <main class="mg-main">${bodyHtml}</main>
   </div>
@@ -403,7 +407,10 @@ function wrapStandaloneHtml(cfg, pageTitle, bodyHtml, navEntries, activeSlug, he
     (function () {
       var root = document.documentElement;
       var shell = document.querySelector(".mg-book-shell");
+      var sidebar = document.querySelector(".mg-sidebar");
       var btn = document.getElementById("mg-theme-toggle");
+      var tocBtn = document.getElementById("mg-toc-toggle");
+      var tocNav = document.getElementById("mg-sidebar-nav");
       function apply(t) {
         root.setAttribute("data-book-theme", t);
         if (shell) shell.setAttribute("data-book-theme", t);
@@ -415,6 +422,32 @@ function wrapStandaloneHtml(cfg, pageTitle, bodyHtml, navEntries, activeSlug, he
           var next = root.getAttribute("data-book-theme") === "dark" ? "light" : "dark";
           apply(next);
           try { localStorage.setItem("marginalia-theme", next); } catch (_) {}
+        });
+      }
+      function setTocOpen(open) {
+        if (!tocBtn || !tocNav) return;
+        tocNav.classList.toggle("is-open", open);
+        tocBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        tocBtn.textContent = open ? ${JSON.stringify(tocCloseLabel)} : ${JSON.stringify(tocOpenLabel)};
+      }
+      if (tocBtn && tocNav) {
+        tocBtn.addEventListener("click", function () {
+          setTocOpen(!tocNav.classList.contains("is-open"));
+        });
+        tocNav.addEventListener("click", function (e) {
+          if (e.target && e.target.closest && e.target.closest("a")) {
+            setTocOpen(false);
+          }
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && tocNav.classList.contains("is-open")) {
+            setTocOpen(false);
+          }
+        });
+        document.addEventListener("click", function (e) {
+          if (tocNav.classList.contains("is-open") && sidebar && !sidebar.contains(e.target)) {
+            setTocOpen(false);
+          }
         });
       }
     })();

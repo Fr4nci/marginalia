@@ -503,6 +503,44 @@ export function tokenizeInline(text = "") {
         i += 2;
         continue;
       }
+      // Print-only LaTeX page-style commands (outside inline code & math)
+      const printCmdMatch = text.slice(i).match(/^\\(addcontentsline|markboth|fancypagestyle|addtocontents|thispagestyle|pagestyle|markright|pagenumbering|afterpage)(?![a-zA-Z])/);
+      if (printCmdMatch) {
+        const arity =
+          printCmdMatch[1] === "addcontentsline"
+            ? 3
+            : ["markboth", "fancypagestyle", "addtocontents"].includes(printCmdMatch[1])
+              ? 2
+              : 1;
+        let pos = i + printCmdMatch[0].length;
+        let ok = true;
+        for (let a = 0; a < arity; a++) {
+          while (pos < text.length && /\s/.test(text[pos])) pos++;
+          if (text[pos] !== "{") {
+            ok = false;
+            break;
+          }
+          let depth = 1;
+          pos++;
+          while (pos < text.length && depth > 0) {
+            if (text[pos] === "\\" && pos + 1 < text.length) {
+              pos += 2;
+              continue;
+            }
+            if (text[pos] === "{") depth++;
+            else if (text[pos] === "}") depth--;
+            pos++;
+          }
+          if (depth !== 0) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) {
+          i = pos;
+          continue;
+        }
+      }
       // LaTeX inline commands: \ref{}, \eqref{}, \autoref{}, \cite{}, \footnote{}, \textbf{}, \emph{}, \texttt{}, \defi{}
       const cmdMatch = text.slice(i).match(/^\\(eqref|autoref|ref|cite|footnote|textbf|emph|textit|texttt|defi|circled)\{([^}]*)\}/);
       if (cmdMatch) {

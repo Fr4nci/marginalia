@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 
 const THEME_KEY = "marginalia-theme";
@@ -49,6 +49,27 @@ export default function MarginaliaReader({
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeHeadingId, setActiveHeadingId] = useState(null);
+  const sidebarRef = useRef(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    const onOutside = (e) => {
+      if (sidebarRef.current && !sidebarRef.current.contains(e.target)) {
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("touchstart", onOutside);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("touchstart", onOutside);
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     if (!headings || headings.length === 0) return;
@@ -88,14 +109,20 @@ export default function MarginaliaReader({
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
   const route = book.siteRoute || routeBase;
   const pdfHref = book.pdfFile ? `${basePath}/${route}/${book.slug}/${book.pdfFile}` : null;
-  const partWord = String(book.lang || "en").toLowerCase().startsWith("it")
-    ? "Parte"
-    : "Part";
+  const isIt = String(book.lang || "en").toLowerCase().startsWith("it");
+  const partWord = isIt ? "Parte" : "Part";
+  const tocToggleLabel = isIt
+    ? mobileOpen
+      ? "Chiudi"
+      : "Capitoli"
+    : mobileOpen
+      ? "Hide TOC"
+      : "Chapters";
   const chapters = book.chapters || [];
 
   return (
     <div className="mg-book-shell" data-book-theme={theme}>
-      <aside className="mg-sidebar">
+      <aside ref={sidebarRef} className="mg-sidebar">
         <div className="mg-sidebar-head">
           {backHref && (
             <Link
@@ -149,13 +176,15 @@ export default function MarginaliaReader({
               className="mg-theme-btn mg-mobile-toc-btn"
               onClick={() => setMobileOpen((v) => !v)}
               aria-expanded={mobileOpen}
+              aria-controls="mg-sidebar-nav"
             >
-              {mobileOpen ? "Hide TOC" : "Chapters"}
+              {tocToggleLabel}
             </button>
           </div>
         </div>
 
         <nav
+          id="mg-sidebar-nav"
           aria-label="Book table of contents"
           className={mobileOpen ? "mg-sidebar-nav is-open" : "mg-sidebar-nav"}
         >
@@ -198,6 +227,7 @@ export default function MarginaliaReader({
                             className={activeHeadingId === h.id ? "is-active" : ""}
                             onClick={(e) => {
                               e.preventDefault();
+                              setMobileOpen(false);
                               const target = document.getElementById(h.id);
                               if (target) {
                                 target.scrollIntoView({ behavior: "smooth", block: "start" });

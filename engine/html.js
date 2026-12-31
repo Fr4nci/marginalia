@@ -276,8 +276,9 @@ export function renderChapterHtml(unit, ctx) {
         const key = getInlineTikzKey(node.content);
         const mapped = figMap[key];
         if (mapped) {
+          const surfaceHtml = `<div class="mg-figure-surface"><img src="${escapeHtml(`${assetPrefix}/figures/${mapped}`)}" alt="TikZ diagram" loading="lazy" /></div>`;
           out.push(
-            `<figure class="mg-figure"><div class="mg-figure-surface"><img src="${escapeHtml(`${assetPrefix}/figures/${mapped}`)}" alt="TikZ diagram" loading="lazy" /></div></figure>`
+            opts.unwrapFigure ? surfaceHtml : `<figure class="mg-figure">${surfaceHtml}</figure>`
           );
         }
         continue;
@@ -381,7 +382,7 @@ export function renderChapterHtml(unit, ctx) {
           const surface = isSvg ? "mg-figure-surface" : "mg-figure-media";
           const imgHtml = src
             ? `<div class="${surface}"><img src="${escapeHtml(url)}" alt="${escapeHtml(node.attrs.caption || "Margin figure")}" loading="lazy" /></div>`
-            : renderBlocks(node.children);
+            : renderBlocks(node.children, { unwrapFigure: true });
           const cap = node.attrs.caption
             ? `<figcaption>${renderInline(node.attrs.caption)}</figcaption>`
             : "";
@@ -401,7 +402,7 @@ export function renderChapterHtml(unit, ctx) {
           const widthStyle = node.attrs.width ? ` style="max-width:${escapeHtml(node.attrs.width)}"` : "";
           const inner = src
             ? `<div class="${surface}"${widthStyle}><img src="${escapeHtml(url)}" alt="${escapeHtml(node.attrs.caption || "Figure")}" loading="lazy" /></div>`
-            : renderBlocks(node.children);
+            : renderBlocks(node.children, { unwrapFigure: true });
           const figWord = localizedLabel("figure", "Figure", lang);
           const prefix = numInfo ? `<strong>${figWord} ${numInfo.number}:</strong> ` : "";
           const cap = node.attrs.caption
